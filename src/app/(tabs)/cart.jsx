@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -17,12 +17,31 @@ import useCartStore from "../../store/cartStore";
 import CartItem from "../../components/cart/CartItem";
 import CartSummary from "../../components/cart/CartSummary";
 import useGoToProduct from "../../hooks/useGoToProduct";
+import {useSettings} from "../../store/settingsStore";
 
 // السلة: المنتجات بتتسكرول، والمجموع + التوصيل + الإجمالي + زرار الطلب ثابتين تحت
 export default function CartScreen() {
   const token = useAuthStore((s) => s.token);
   const router = useRouter();
   const goToProduct = useGoToProduct();
+  const checkingOrders = useRef(false);
+  const startCheckout = async () => {
+    if (checkingOrders.current) return;
+    checkingOrders.current = true;
+    try {
+      await useSettings.getState().refresh();
+      const {settings,error} = useSettings.getState();
+      if (error || typeof settings?.acceptingOrders !== "boolean") {
+        Alert.alert("تعذر التحقق من استقبال الطلبات، حاول مرة أخرى");
+        return;
+      }
+      if (!settings.acceptingOrders) {
+        Alert.alert("استقبال الطلبات متوقف مؤقتاً");
+        return;
+      }
+      router.push("/checkout");
+    } finally { checkingOrders.current = false; }
+  };
 
   const { items, count, subtotal, deliveryFee, total, loading, loaded, error } = useCartStore();
   const { fetch, setQuantity, remove } = useCartStore.getState();
@@ -103,7 +122,7 @@ export default function CartScreen() {
           <TouchableOpacity
             style={styles.orderButton}
             activeOpacity={0.85}
-            onPress={() => router.push("/checkout")}
+            onPress={startCheckout}
           >
             <Text style={styles.orderButtonText}>إتمام الطلب</Text>
           </TouchableOpacity>
