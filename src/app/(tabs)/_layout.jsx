@@ -3,6 +3,7 @@ import { Tabs, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { View, Image, Pressable, StyleSheet } from "react-native";
+import {CartBadge,useCartTarget} from "../../components/cart/CartFlight";
 import Text from "../../components/home/CairoText";
 import COLORS from "../../constants/colors";
 import { ROW } from "../../constants/layout";
@@ -19,6 +20,7 @@ const BAR_HEIGHT = 60; // ارتفاع التابات (من غير الـ safe a
 
 // تاب واحد: أيقونة + الاسم تحتها، والمختار بيتلون
 function TabItem({ focused, label, icon, onPress }) {
+  const cartTarget=useCartTarget("tab");
   const count=useCartStore(s=>s.count);
   const user=useAuthStore(s=>s.user);
   const account=label==="الحساب"||label==="تسجيل الدخول";
@@ -32,7 +34,7 @@ function TabItem({ focused, label, icon, onPress }) {
       accessibilityRole="button"
       accessibilityState={focused ? { selected: true } : {}}
     >
-      <View>{account&&user?.profileImage?<Image source={{uri:user.profileImage}} style={{width:22,height:22,borderRadius:11}}/>:<Ionicons name={icon.inactive} size={22} color={color}/>}{label==="السلة"&&<Text style={{position:"absolute",right:-9,top:-5,backgroundColor:COLORS.primary,color:"white",fontSize:10,paddingHorizontal:4,borderRadius:8}}>{count}</Text>}</View>
+      <View ref={label==="السلة"?cartTarget:undefined} collapsable={false}>{account&&user?.profileImage?<Image source={{uri:user.profileImage}} style={{width:22,height:22,borderRadius:11}}/>:<Ionicons name={icon.inactive} size={22} color={color}/>}{label==="السلة"&&<CartBadge count={count}/>}</View>
       <Text
         style={[styles.label, { color }, focused && styles.labelActive]}
         numberOfLines={1}

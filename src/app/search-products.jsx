@@ -15,6 +15,7 @@ import { ROW, SCREEN_PADDING } from "../constants/layout";
 import useSearch from "../hooks/useSearch";
 import useRecentSearches from "../hooks/useRecentSearches";
 import useGoToProduct from "../hooks/useGoToProduct";
+import {CartLink} from "../components/cart/CartFlight";
 import ProductCard from "../components/home/ProductCard";
 
 // شاشة البحث: بحث بالاسم والوصف (بيتجاهل الفرق بين أ/ا وة/ه وى/ي) + آخر عمليات البحث
@@ -34,6 +35,7 @@ export default function SearchScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.topRow}>
+        <CartLink/>
         <View style={styles.inputWrap}>
           <Ionicons name="search-outline" size={20} color={COLORS.textSecondary} />
           <TextInput

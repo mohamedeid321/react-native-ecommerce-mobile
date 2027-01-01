@@ -15,7 +15,7 @@ export default function AddToCartBar({
   onChangeQuantity,
   onAddToCart,
   unit,
-  unitPrice, min=1, max=20, disabled=false,
+  unitPrice, min=1, max=20, disabled=false, buttonRef,
 }) {
   const insets = useSafeAreaInsets();
   const total =
@@ -32,6 +32,7 @@ export default function AddToCartBar({
 
       <View style={styles.actionRow}>
         <TouchableOpacity
+          ref={buttonRef}
           style={[styles.addButton,disabled&&{opacity:.45}]}
           disabled={disabled}
           activeOpacity={0.85}

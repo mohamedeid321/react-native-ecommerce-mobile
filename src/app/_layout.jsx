@@ -18,6 +18,7 @@ import { hasSeenWelcome } from "../utils/welcome";
 import useAppUpdate from "../hooks/useAppUpdate";
 import {useSettings} from "../store/settingsStore";
 import {useFonts} from "expo-font";
+import {CartFlightProvider} from "../components/cart/CartFlight";
 import {cairoFonts} from "../components/home/CairoText";
 
 export default function RootLayout() {
@@ -75,6 +76,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      <CartFlightProvider>
       <SafeScreen>
         <Stack
           screenOptions={{
@@ -112,6 +114,7 @@ export default function RootLayout() {
           />
         )}
       </SafeScreen>
+      </CartFlightProvider>
       {/* أيقونات النوتش (الساعة والبطارية والإشعارات) غامقة على الخلفية الفاتحة */}
       <StatusBar style="dark" />
     </SafeAreaProvider>

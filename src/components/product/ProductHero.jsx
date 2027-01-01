@@ -7,13 +7,13 @@ import COLORS from "../../constants/colors";
 import styles from "../../assets/styles/product.styles";
 
 // صورة المنتج من فوق + زرار الرجوع (شمال) وزرار القلب (يمين)
-export default function ProductHero({ image, liked, onToggleLike }) {
+export default function ProductHero({ image, liked, onToggleLike, imageRef }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const top = insets.top + 8;
 
   return (
-    <View style={styles.hero}>
+    <View ref={imageRef} collapsable={false} style={styles.hero}>
       {image ? (
         <Image source={{ uri: image }} style={styles.heroImage} />
       ) : (
