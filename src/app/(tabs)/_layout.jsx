@@ -11,12 +11,14 @@ import {
   AUTH_ROUTE,
   getRole,
 } from "../../constants/tabs";
+import useCartStore from "../../store/cartStore";
 import { useAuthStore } from "../../store/authStore";
 
 const BAR_HEIGHT = 62; // ارتفاع التابات (من غير الـ safe area)
 
 // تاب واحد: أيقونة + الاسم تحتها، والمختار بيتلون
 function TabItem({ focused, label, icon, onPress }) {
+  const count=useCartStore(s=>s.count);
   const color = focused ? COLORS.primary : COLORS.textSecondary;
 
   return (
@@ -26,11 +28,7 @@ function TabItem({ focused, label, icon, onPress }) {
       accessibilityRole="button"
       accessibilityState={focused ? { selected: true } : {}}
     >
-      <Ionicons
-        name={focused ? icon.active : icon.inactive}
-        size={24}
-        color={color}
-      />
+      <View><Ionicons name={focused ? icon.active : icon.inactive} size={24} color={color}/>{label==="السلة"&&count>0&&<Text style={{position:"absolute",right:-9,top:-5,backgroundColor:COLORS.primary,color:"white",fontSize:10,paddingHorizontal:4,borderRadius:8}}>{count}</Text>}</View>
       <Text
         style={[styles.label, { color }, focused && styles.labelActive]}
         numberOfLines={1}
@@ -119,7 +117,6 @@ export default function TabLayout() {
       <Tabs.Screen name="products" options={{ title: "المنتجات" }} />
       <Tabs.Screen name="stats" options={{ title: "الإحصائيات" }} />
       {/* شاشات مش ظاهرة في التابات حالياً */}
-      <Tabs.Screen name="search" options={{ title: "البحث" }} />
       <Tabs.Screen name="wishlist" options={{ title: "المفضلة" }} />
     </Tabs>
   );

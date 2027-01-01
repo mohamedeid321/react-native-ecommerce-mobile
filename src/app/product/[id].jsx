@@ -1,89 +1,28 @@
-import React, { useState } from "react";
-import { View, ScrollView } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import React,{useState,useEffect,useCallback} from "react";
+import {View,Text,ScrollView,ActivityIndicator,TouchableOpacity,TextInput,Alert,StyleSheet} from "react-native";
+import {useLocalSearchParams,useRouter} from "expo-router";
+import axios from "axios";
+import {API_URL} from "../../constants/api";
+import COLORS from "../../constants/colors";
 import styles from "../../assets/styles/product.styles";
 import ProductHero from "../../components/product/ProductHero";
 import ProductInfo from "../../components/product/ProductInfo";
 import AddToCartBar from "../../components/product/AddToCartBar";
 import useProductActions from "../../hooks/useProductActions";
 import useWishlistStore from "../../store/wishlistStore";
-
-// expo-router بيرجع الـ params كنصوص (أو مصفوفة)
-const str = (v) => (Array.isArray(v) ? v[0] : v) ?? "";
-const num = (v) => {
-  const n = Number(str(v));
-  return str(v) !== "" && !Number.isNaN(n) ? n : null;
-};
-
-export default function ProductDetailsScreen() {
-  const params = useLocalSearchParams();
-  const [quantity, setQuantity] = useState(1);
-
-  const price = num(params.price);
-  const discount = num(params.discount) || 0;
-
-  const product = {
-    name: str(params.name),
-    category: str(params.category),
-    description: str(params.description),
-    unit: str(params.unit),
-    price,
-    // السعر بعد الخصم جاي من الباك (لو مش موجود بنحسبه)
-    finalPrice:
-      num(params.finalPrice) ??
-      (price != null ? Math.round(price * (1 - discount / 100) * 100) / 100 : null),
-    discount,
-    rating: num(params.rating) || 0,
-    reviewsCount: num(params.reviewsCount) || 0,
-  };
-
-  const { addToCart, toggleLike } = useProductActions();
-  const productId = str(params.id);
-  const liked = useWishlistStore((s) => s.ids.includes(productId));
-
-  // بيانات المنتج (بتتبعت للمفضلة عشان تظهر في كروت الحساب)
-  const productData = {
-    _id: productId,
-    name: product.name,
-    category: product.category,
-    description: product.description,
-    unit: product.unit,
-    price: product.price,
-    discount: product.discount,
-    finalPrice: product.finalPrice,
-    image: str(params.image),
-    detailImage: str(params.detailImage),
-    rating: product.rating,
-    reviewsCount: product.reviewsCount,
-  };
-
-  // بيضيف بالكمية اللي العميل اختارها
-  const handleAddToCart = () => addToCart(productData, quantity);
-
-  return (
-    <View style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* صورة التفاصيل، ولو مش موجودة صورة الكارت */}
-        <ProductHero
-          image={str(params.detailImage) || str(params.image)}
-          liked={liked}
-          onToggleLike={() => toggleLike(productData)}
-        />
-        <View style={styles.sheet}>
-          <ProductInfo product={product} />
-        </View>
-      </ScrollView>
-
-      <AddToCartBar
-        quantity={quantity}
-        onChangeQuantity={setQuantity}
-        onAddToCart={handleAddToCart}
-        unit={product.unit}
-        unitPrice={product.finalPrice}
-      />
-    </View>
-  );
+import {useAuthStore} from "../../store/authStore";
+import {authHeaders,errorMessage} from "../../utils/api";
+import {effectivePrice,minimumQuantity,maximumQuantity,imageUrl,available,money} from "../../utils/catalog";
+export default function ProductDetailsScreen(){
+ const params=useLocalSearchParams(),router=useRouter(),id=Array.isArray(params.id)?params.id[0]:params.id,token=useAuthStore(s=>s.token);
+ const [p,setP]=useState(null),[quantity,setQuantity]=useState(1),[error,setError]=useState(false),[reviews,setReviews]=useState([]),[rating,setRating]=useState(5),[comment,setComment]=useState(""),[busy,setBusy]=useState(false);
+ const liked=useWishlistStore(s=>s.ids.includes(id)),{addToCart,toggleLike}=useProductActions();
+ const loadReviews=useCallback(async()=>{try{const {data}=await axios.get(API_URL+"/products/"+id+"/reviews",{timeout:15000});setReviews(data.reviews||[])}catch{}},[id]);
+ const load=useCallback(async()=>{setError(false);setP(null);try{const {data}=await axios.get(API_URL+"/products/"+id,{timeout:15000});if(!data.product)throw Error();setP(data.product);setQuantity(minimumQuantity(data.product));}catch{setError(true)}},[id]);
+ useEffect(()=>{const timer=setTimeout(()=>{load();loadReviews()},0);return()=>clearTimeout(timer)},[load,loadReviews]);
+ const submit=async()=>{if(!comment.trim())return Alert.alert("اكتب تقييمك");setBusy(true);try{await axios.post(API_URL+"/products/"+id+"/reviews",{rating,comment:comment.trim()},{headers:authHeaders()});setComment("");await loadReviews();Alert.alert("تم حفظ التقييم")}catch(e){Alert.alert("تعذر حفظ التقييم",errorMessage(e))}finally{setBusy(false)}};
+ if(!p)return <View style={{flex:1,alignItems:"center",justifyContent:"center",gap:12}}>{error?<><Text>تعذر تحميل المنتج</Text><TouchableOpacity onPress={load}><Text style={{color:COLORS.primary}}>إعادة المحاولة</Text></TouchableOpacity><TouchableOpacity onPress={()=>router.back()}><Text>رجوع</Text></TouchableOpacity></>:<ActivityIndicator color={COLORS.primary}/>}</View>;
+ const min=minimumQuantity(p),max=maximumQuantity(p),price=effectivePrice(p);
+ return <View style={styles.container}><ScrollView contentContainerStyle={styles.scrollContent}><ProductHero image={imageUrl(p.detailImage)||imageUrl(p.image)} liked={liked} onToggleLike={()=>toggleLike(p)}/><View style={styles.sheet}><ProductInfo product={{...p,price:Number(p.price),finalPrice:price,rating:Number(p.averageRating||0),reviewsCount:Number(p.reviewCount||0)}}/><Text style={s.note}>العبوة: {min} {p.unit||"كجم"} • {money(price*min)}</Text><Text style={s.note}>{available(p)?"متوفر الآن":"غير متوفر"}</Text><Text style={s.note}>حد الكمية: {max} {p.unit||"كجم"}</Text><Text style={s.title}>تقييمات العملاء</Text>{reviews.length?reviews.map((r,i)=><View key={r._id||i} style={s.review}><Text style={s.note}>{r.authorName||"عميل لقطة"} • {r.rating} ★</Text><Text style={s.note}>{r.comment}</Text>{r.adminReply&&<Text style={s.note}>رد لقطة: {typeof r.adminReply==="string"?r.adminReply:r.adminReply.text||""}</Text>}</View>):<Text style={s.note}>لا توجد تقييمات حتى الآن</Text>}{token?<><View style={{flexDirection:"row-reverse",gap:8,marginVertical:12}}>{[1,2,3,4,5].map(n=><TouchableOpacity key={n} accessibilityLabel={n+" نجوم"} onPress={()=>setRating(n)}><Text style={{fontSize:28,color:n<=rating?"#E9B927":"#ccc"}}>★</Text></TouchableOpacity>)}</View><TextInput placeholder="اكتب تجربتك" value={comment} onChangeText={setComment} multiline maxLength={1000} style={s.input}/><TouchableOpacity disabled={busy} onPress={submit} style={s.button}><Text style={{color:"white",fontWeight:"700"}}>احفظ التقييم</Text></TouchableOpacity></>:<TouchableOpacity onPress={()=>router.push("/(auth)")}><Text style={{color:COLORS.primary,textAlign:"right",padding:12}}>سجّل الدخول لكتابة تقييم</Text></TouchableOpacity>}</View></ScrollView><AddToCartBar quantity={quantity} onChangeQuantity={setQuantity} onAddToCart={()=>addToCart(p,quantity)} unit={p.unit} unitPrice={price} min={min} max={max} disabled={!available(p)}/></View>
 }
+const s=StyleSheet.create({title:{fontWeight:"900",fontSize:20,color:COLORS.primary,textAlign:"right",marginTop:20},note:{textAlign:"right",color:COLORS.textDark,lineHeight:25},review:{backgroundColor:"#f1f6f2",padding:12,borderRadius:10,marginTop:10},input:{padding:12,borderWidth:1,borderColor:COLORS.border,borderRadius:12,textAlign:"right",minHeight:80},button:{padding:12,borderRadius:10,backgroundColor:COLORS.primary,alignItems:"center",marginTop:10}})

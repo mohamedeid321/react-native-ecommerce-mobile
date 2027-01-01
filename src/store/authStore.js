@@ -76,13 +76,21 @@ export const useAuthStore = create((set) => ({
       const userJson = await AsyncStorage.getItem("user");
       const user = userJson ? JSON.parse(userJson) : null;
 
-      set({ token, user });
+      if (user?.role !== "customer" && token) {
+        await AsyncStorage.multiRemove(["token","user"]);
+        set({token:null,user:null});
+      } else {
+        if(token){try{const response=await fetch(API_URL+"/auth/web/me",{headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(8000)});if(response.status===401||response.status===403){await AsyncStorage.multiRemove(["token","user"]);set({token:null,user:null});return;}if(response.ok){const data=await response.json();if(data.user){await AsyncStorage.setItem("user",JSON.stringify(data.user));set({token,user:data.user});return;}}}catch{} }
+        set({token,user});
+      }
     } catch (error) {
       console.log("Auth check failed", error);
     } finally {
       set({ isCheckingAuth: false });
     }
   },
+
+  updateUser: async (user) => { await AsyncStorage.setItem("user",JSON.stringify(user)); set({user}); },
 
   logout: async () => {
     await AsyncStorage.removeItem("token");

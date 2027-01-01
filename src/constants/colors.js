@@ -6,13 +6,13 @@ const COLORS = {
   orange: "#f0933b",
   danger: "#e0483e", // الأحمر (الخصومات)
   textPrimary: "#2f3b31",
-  textSecondary: "#8b8576",
+  textSecondary: "#627269",
   textDark: "#1f2a22",
   placeholderText: "#9b9484",
   background: "#F7F9F8", // خلفية التطبيق (بيج)
-  cardBackground: "#e9f5ee",
-  inputBackground: "#fffdf8",
-  border: "#e7dfcc",
+  cardBackground: "#ffffff",
+  inputBackground: "#ffffff",
+  border: "#dee9e1",
   white: "#ffffff",
   black: "#000000",
 

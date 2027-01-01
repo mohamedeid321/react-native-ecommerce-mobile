@@ -1,3 +1,4 @@
+import {imageUrl} from "../../utils/catalog";
 import React from "react";
 import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -37,7 +38,7 @@ export default function OrderTicket({ order, index = 0, width = 168, onPress }) 
         <View style={styles.thumbs}>
           {shown.map((i, idx) =>
             i.image ? (
-              <Image key={idx} source={{ uri: i.image }} style={styles.thumb} />
+              <Image key={idx} source={{ uri: imageUrl(i.image) }} style={styles.thumb} />
             ) : (
               <View key={idx} style={styles.thumb} />
             ),

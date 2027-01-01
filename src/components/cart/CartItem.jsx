@@ -3,20 +3,21 @@ import { View, Text, Image, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import COLORS from "../../constants/colors";
 import styles from "../../assets/styles/cart.styles";
+import {imageUrl} from "../../utils/catalog";
 import { money } from "../../utils/format";
 
-const MAX_QTY = 99;
 
 // كارت منتج في السلة: صورة (يمين) + اسم + سعر الوحدة + خصم + عداد بالوحدة + إجمالي المنتج
 function CartItem({ item, onChangeQuantity, onRemove, onPress }) {
   const hasDiscount = item.discount > 0 && item.unitPrice < item.price;
   const unit = item.unit ? ` / ${item.unit}` : "";
-  const max = Math.min(MAX_QTY, item.stock || MAX_QTY);
+  const min = item.minimumQuantity ?? 1;
+  const max = item.stockMode === "stock" ? Math.min(item.maximumQuantity ?? 20,item.stock) : item.maximumQuantity ?? 20;
 
   return (
     <TouchableOpacity style={styles.item} activeOpacity={0.9} onPress={() => onPress?.(item)}>
       {item.image ? (
-        <Image source={{ uri: item.image }} style={styles.itemImage} />
+        <Image source={{ uri: imageUrl(item.image) }} style={styles.itemImage} />
       ) : (
         <View style={styles.itemImage} />
       )}
@@ -56,13 +57,13 @@ function CartItem({ item, onChangeQuantity, onRemove, onPress }) {
           <View style={styles.stepper}>
             <TouchableOpacity
               style={styles.stepperButton}
-              onPress={() => onChangeQuantity(item, Math.max(1, item.quantity - 1))}
-              disabled={item.quantity <= 1}
+              onPress={() => onChangeQuantity(item, Math.max(min, item.quantity - 1))}
+              disabled={item.quantity <= min}
             >
               <Ionicons
                 name="remove"
                 size={18}
-                color={item.quantity <= 1 ? COLORS.border : COLORS.textDark}
+                color={item.quantity <= min ? COLORS.border : COLORS.textDark}
               />
             </TouchableOpacity>
             <Text style={styles.stepperValue}>

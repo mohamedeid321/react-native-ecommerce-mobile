@@ -16,7 +16,6 @@ import { markWelcomeSeen } from "../../utils/welcome";
 import {
   normalizeEmail,
   validateEmail,
-  validatePassword,
   translateAuthError,
 } from "../../utils/validation";
 
@@ -56,8 +55,8 @@ export default function Login() {
 
   return (
     <AuthScreen
-      title="خش الحق الكميه هتخلص"
-      subtitle="سجّل دخولك والحق العروض وألقطها بسرعة"
+      title="أهلاً بيك في لقطة"
+      subtitle="سجّل دخولك واطلب فاكهتك المفضلة"
       illustration={require("../../assets/images/auth-image.png")}
       illustrationStyle={{ width: IMAGE_WIDTH, height: IMAGE_HEIGHT }}
     >
@@ -88,6 +87,7 @@ export default function Login() {
         onSubmitEditing={handleLogin}
       />
 
+      <TouchableOpacity style={{paddingVertical:10}} onPress={()=>router.push("/recovery")}><Text style={{textAlign:"right",color:COLORS.primary,fontWeight:"700"}}>نسيت كلمة المرور؟</Text></TouchableOpacity>
       <TouchableOpacity
         style={[styles.button, isLoading && { opacity: 0.7 }]}
         onPress={handleLogin}

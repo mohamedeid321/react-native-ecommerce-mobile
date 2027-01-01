@@ -1,0 +1,12 @@
+name: Lotta Android preview update
+on:
+  workflow_dispatch:
+jobs:
+  publish_android:
+    name: Publish Android preview OTA
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android
+      message: Lotta storefront refresh

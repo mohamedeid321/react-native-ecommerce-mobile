@@ -9,7 +9,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import COLORS from "../constants/colors";
 import { ROW, SCREEN_PADDING } from "../constants/layout";
 import useSearch from "../hooks/useSearch";
@@ -21,7 +21,8 @@ import ProductCard from "../components/home/ProductCard";
 export default function SearchScreen() {
   const router = useRouter();
   const goToProduct = useGoToProduct();
-  const [query, setQuery] = useState("");
+  const params = useLocalSearchParams();
+  const [query, setQuery] = useState(typeof params.q === "string" ? params.q : "");
   const { results, loading, error, loadMore, searched } = useSearch(query);
   const recent = useRecentSearches();
 

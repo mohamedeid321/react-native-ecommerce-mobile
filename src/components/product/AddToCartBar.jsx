@@ -5,8 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import COLORS from "../../constants/colors";
 import styles from "../../assets/styles/product.styles";
 
-const MIN_QTY = 1;
-const MAX_QTY = 99;
 
 // الشريط الثابت تحت:
 // السعر الإجمالي (في النص وبخط كبير) + زرار "أضف إلى السلة" (يمين) + العداد بوحدة المنتج (شمال)
@@ -16,7 +14,7 @@ export default function AddToCartBar({
   onChangeQuantity,
   onAddToCart,
   unit,
-  unitPrice,
+  unitPrice, min=1, max=20, disabled=false,
 }) {
   const insets = useSafeAreaInsets();
   const total =
@@ -33,17 +31,18 @@ export default function AddToCartBar({
 
       <View style={styles.actionRow}>
         <TouchableOpacity
-          style={styles.addButton}
+          style={[styles.addButton,disabled&&{opacity:.45}]}
+          disabled={disabled}
           activeOpacity={0.85}
           onPress={onAddToCart}
         >
-          <Text style={styles.addButtonText}>أضف إلى السلة</Text>
+          <Text style={styles.addButtonText}>{disabled?"غير متوفر":"أضف إلى السلة"}</Text>
         </TouchableOpacity>
 
         <View style={styles.stepper}>
           <TouchableOpacity
             style={styles.stepperButton}
-            onPress={() => onChangeQuantity(Math.max(MIN_QTY, quantity - 1))}
+            onPress={() => onChangeQuantity(Math.max(min, quantity - 1))}
           >
             <Ionicons name="remove" size={20} color={COLORS.textDark} />
           </TouchableOpacity>
@@ -53,7 +52,7 @@ export default function AddToCartBar({
           </Text>
           <TouchableOpacity
             style={styles.stepperButton}
-            onPress={() => onChangeQuantity(Math.min(MAX_QTY, quantity + 1))}
+            onPress={() => onChangeQuantity(Math.min(max, quantity + 1))}
           >
             <Ionicons name="add" size={20} color={COLORS.textDark} />
           </TouchableOpacity>

@@ -11,11 +11,14 @@ import useNotificationsStore from "../store/notificationsStore";
 // استخدمه مرة واحدة في app/_layout.jsx
 export default function useSyncUserData() {
   const token = useAuthStore((s) => s.token);
+  const checking = useAuthStore((s) => s.isCheckingAuth);
   const role = useAuthStore((s) => s.user?.role);
 
   useEffect(() => {
+    if(checking)return;
     if (!token) {
       useCartStore.getState().reset();
+      useCartStore.getState().fetch();
       useWishlistStore.getState().reset();
       useDeliveryStore.getState().reset();
       useOrdersStore.getState().reset();
@@ -23,10 +26,10 @@ export default function useSyncUserData() {
       return;
     }
     useNotificationsStore.getState().fetch();
-    if (role === "admin") return; // الـ admin ملوش سلة ولا مفضلة
+    if (role !== "customer") return; // الـ admin ملوش سلة ولا مفضلة
     useCartStore.getState().fetch();
     useWishlistStore.getState().fetch();
     useDeliveryStore.getState().fetch();
     useOrdersStore.getState().fetch();
-  }, [token, role]);
+  }, [token, role, checking]);
 }

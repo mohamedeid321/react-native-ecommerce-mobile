@@ -6,7 +6,7 @@ import COLORS from "../../constants/colors";
 import { SCREEN_PADDING } from "../../constants/layout";
 import { useAuthStore } from "../../store/authStore";
 import useOrdersStore from "../../store/ordersStore";
-import LoginPrompt from "../../components/common/LoginPrompt";
+import GuestOrders from "../../components/orders/GuestOrders";
 import OrderTicket from "../../components/orders/OrderTicket";
 import AdminOrders from "../../components/admin/AdminOrders";
 
@@ -16,13 +16,7 @@ export default function OrdersScreen() {
   const role = useAuthStore((s) => s.user?.role);
 
   if (!token) {
-    return (
-      <LoginPrompt
-        icon="receipt-outline"
-        title="الطلبات"
-        message="رجاء قم بتسجيل الدخول لمتابعة طلباتك"
-      />
-    );
+    return <GuestOrders/>;
   }
   if (role === "admin") return <AdminOrders />;
   return <CustomerOrders />;

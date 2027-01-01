@@ -19,7 +19,7 @@ export default function ProfileHeader({ user }) {
 
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
-          {user?.username}
+          {user?.displayName||user?.username}
         </Text>
         <Text style={styles.email} numberOfLines={1}>
           {user?.email}

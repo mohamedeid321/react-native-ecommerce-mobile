@@ -1,3 +1,4 @@
+import {imageUrl} from "../../utils/catalog";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, ScrollView, Image, Alert, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -99,7 +100,7 @@ export default function OrderTrackingScreen() {
           <View style={styles.divider} />
           {order.items.map((i, idx) => (
             <View key={idx} style={styles.itemRow}>
-              {i.image ? <Image source={{ uri: i.image }} style={styles.itemImage} /> : <View style={styles.itemImage} />}
+              {i.image ? <Image source={{ uri: imageUrl(i.image) }} style={styles.itemImage} /> : <View style={styles.itemImage} />}
               <Text style={styles.itemName} numberOfLines={1}>{i.name}</Text>
               <Text style={styles.itemQty}>{i.quantity}{i.unit ? ` ${i.unit}` : ""}</Text>
               <Text style={styles.itemTotal}>{money(i.lineTotal)}</Text>

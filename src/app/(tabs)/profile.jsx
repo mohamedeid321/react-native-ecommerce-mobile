@@ -48,6 +48,8 @@ export default function ProfileScreen() {
       showsVerticalScrollIndicator={false}
     >
       <ProfileHeader user={user} />
+      {!isAdmin&&<TouchableOpacity style={styles.deliveryButton} onPress={()=>router.push("/account-settings")}><Ionicons name="settings-outline" size={23} color={COLORS.primary}/><Text style={styles.deliveryText}>إعدادات الحساب</Text></TouchableOpacity>}
+      <TouchableOpacity style={styles.deliveryButton} onPress={()=>router.push("/store-info")}><Ionicons name="information-circle-outline" size={23} color={COLORS.primary}/><Text style={styles.deliveryText}>عن لقطة والسياسات</Text></TouchableOpacity>
 
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.85}>
         <Ionicons name="log-out-outline" size={20} color={COLORS.danger} />

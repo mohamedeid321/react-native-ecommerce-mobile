@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { View, Text, Modal, Pressable, Animated, TouchableOpacity, Dimensions, StyleSheet } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, Modal, Pressable, Animated, TouchableOpacity, Dimensions, StyleSheet, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,7 +17,7 @@ export default function SideMenu({ visible, onClose }) {
   const { token, user } = useAuthStore();
   const role = getRole({ token, user });
   const tabs = TABS_BY_ROLE[role];
-  const slide = useRef(new Animated.Value(PANEL_WIDTH)).current;
+  const [slide] = useState(()=>new Animated.Value(PANEL_WIDTH));
 
   useEffect(() => {
     Animated.timing(slide, {
@@ -25,7 +25,7 @@ export default function SideMenu({ visible, onClose }) {
       duration: 220,
       useNativeDriver: true,
     }).start();
-  }, [visible]);
+  }, [visible,slide]);
 
   const go = (tab) => {
     onClose();
@@ -58,6 +58,7 @@ export default function SideMenu({ visible, onClose }) {
 
           <View style={styles.divider} />
 
+          <ScrollView showsVerticalScrollIndicator={false}>
           {tabs.map((tab) => (
             <TouchableOpacity key={tab.label} style={styles.item} activeOpacity={0.7} onPress={() => go(tab)}>
               <View style={styles.itemIcon}>
@@ -67,6 +68,8 @@ export default function SideMenu({ visible, onClose }) {
               <Ionicons name="chevron-back" size={18} color={COLORS.textSecondary} />
             </TouchableOpacity>
           ))}
+          {[["العروض والخصومات","pricetag-outline","/catalog?offers=1"],["المفضلة","heart-outline","/(tabs)/wishlist"],["عن لقطة والسياسات","information-circle-outline","/store-info"]].map(([label,icon,path])=><TouchableOpacity key={path} style={styles.item} onPress={()=>{onClose();router.push(path)}}><View style={styles.itemIcon}><Ionicons name={icon} color={COLORS.primary} size={20}/></View><Text style={styles.itemText}>{label}</Text></TouchableOpacity>)}
+          </ScrollView>
         </Animated.View>
 
         {/* باقي الشاشة على الشمال: أي ضغطة عليه تقفل القايمة */}

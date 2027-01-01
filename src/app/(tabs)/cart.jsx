@@ -10,12 +10,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import COLORS from "../../constants/colors";
 import styles from "../../assets/styles/cart.styles";
 import { useAuthStore } from "../../store/authStore";
 import useCartStore from "../../store/cartStore";
-import LoginPrompt from "../../components/common/LoginPrompt";
 import CartItem from "../../components/cart/CartItem";
 import CartSummary from "../../components/cart/CartSummary";
 import useGoToProduct from "../../hooks/useGoToProduct";
@@ -24,10 +22,9 @@ import useGoToProduct from "../../hooks/useGoToProduct";
 export default function CartScreen() {
   const token = useAuthStore((s) => s.token);
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const goToProduct = useGoToProduct();
 
-  const { items, count, subtotal, deliveryFee, total, loading, loaded } = useCartStore();
+  const { items, count, subtotal, deliveryFee, total, loading, loaded, error } = useCartStore();
   const { fetch, setQuantity, remove } = useCartStore.getState();
 
   const handleQuantity = useCallback(async (item, quantity) => {
@@ -57,20 +54,11 @@ export default function CartScreen() {
     [handleQuantity, handleRemove],
   );
 
-  if (!token) {
-    return (
-      <LoginPrompt
-        icon="cart-outline"
-        title="السلة"
-        message="رجاء قم بتسجيل الدخول لإضافة المنتجات إلى السلة"
-      />
-    );
-  }
-
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>سلة التسوق</Text>
+        {!!error && <Text style={{color:COLORS.danger,textAlign:"center"}} onPress={fetch}>{error} — اضغط لإعادة المحاولة</Text>}
         {count > 0 && (
           <Text style={styles.subtitle}>
             {count} {count === 1 ? "منتج" : count === 2 ? "منتجان" : count <= 10 ? "منتجات" : "منتج"}
@@ -111,13 +99,13 @@ export default function CartScreen() {
 
       {count > 0 && (
         <View style={styles.footer}>
-          <CartSummary subtotal={subtotal} deliveryFee={deliveryFee} total={total} />
+          {token ? <CartSummary subtotal={subtotal} deliveryFee={deliveryFee} total={total} /> : <Text style={{textAlign:"right",marginBottom:10,color:COLORS.primary,fontWeight:"800"}}>المجموع: {subtotal.toFixed(2)} ج.م — رسوم التوصيل النهائية عند المراجعة</Text>}
           <TouchableOpacity
             style={styles.orderButton}
             activeOpacity={0.85}
             onPress={() => router.push("/checkout")}
           >
-            <Text style={styles.orderButtonText}>طلب الأوردر</Text>
+            <Text style={styles.orderButtonText}>إتمام الطلب</Text>
           </TouchableOpacity>
         </View>
       )}

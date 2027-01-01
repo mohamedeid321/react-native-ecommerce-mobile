@@ -13,8 +13,8 @@ const HOME = {
 };
 const CATEGORIES = {
   route: "categories",
-  label: "الأقسام",
-  icon: { active: "grid", inactive: "grid-outline" },
+  label: "الفاكهة",
+  icon: { active: "leaf", inactive: "leaf-outline" },
 };
 const CART = {
   route: "cart",
