@@ -1,6 +1,7 @@
 import {imageUrl} from "../../utils/catalog";
 import React from "react";
-import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Image, TouchableOpacity, StyleSheet } from "react-native";
+import Text from "../home/CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import COLORS from "../../constants/colors";
 import { ROW } from "../../constants/layout";

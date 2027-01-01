@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Modal, Pressable, Animated, TouchableOpacity, Dimensions, StyleSheet, ScrollView } from "react-native";
+import { View, Modal, Pressable, Animated, TouchableOpacity, Dimensions, StyleSheet, ScrollView } from "react-native";
+import Text from "./CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -68,7 +69,7 @@ export default function SideMenu({ visible, onClose }) {
               <Ionicons name="chevron-back" size={18} color={COLORS.textSecondary} />
             </TouchableOpacity>
           ))}
-          {[["العروض والخصومات","pricetag-outline","/catalog?offers=1"],["المفضلة","heart-outline","/(tabs)/wishlist"],["عن لقطة والسياسات","information-circle-outline","/store-info"]].map(([label,icon,path])=><TouchableOpacity key={path} style={styles.item} onPress={()=>{onClose();router.push(path)}}><View style={styles.itemIcon}><Ionicons name={icon} color={COLORS.primary} size={20}/></View><Text style={styles.itemText}>{label}</Text></TouchableOpacity>)}
+          {[["العروض والخصومات","pricetag-outline","/catalog?offers=1"],["المفضلة","heart-outline","/(tabs)/wishlist"],["عن لقطة","information-circle-outline","/store-info?path=%2Fabout&title=عن%20لقطة"],["تواصل معنا","call-outline","/store-info?path=%2Fcontact&title=تواصل%20معنا"]].map(([label,icon,path])=><TouchableOpacity key={path} style={styles.item} onPress={()=>{onClose();router.push(path)}}><View style={styles.itemIcon}><Ionicons name={icon} color={COLORS.primary} size={20}/></View><Text style={styles.itemText}>{label}</Text></TouchableOpacity>)}
           </ScrollView>
         </Animated.View>
 

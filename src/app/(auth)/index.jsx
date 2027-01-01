@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import {
-  Text,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
   View,
 } from "react-native";
+import Text from "../../components/home/CairoText";
 import { useRouter } from "expo-router";
 import styles from "../../assets/styles/auth.styles";
 import COLORS from "../../constants/colors";

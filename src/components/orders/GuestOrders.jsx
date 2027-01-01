@@ -1,5 +1,6 @@
 import React,{useState} from "react";
-import {View,Text,TextInput,TouchableOpacity,ScrollView,StyleSheet,Alert,ActivityIndicator} from "react-native";
+import {View,TextInput,TouchableOpacity,ScrollView,StyleSheet,Alert,ActivityIndicator} from "react-native";
+import Text from "../home/CairoText";
 import {useRouter} from "expo-router";
 import axios from "axios";
 import {API_URL} from "../../constants/api";

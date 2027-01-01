@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   TextInput,
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
+import Text from "../components/home/CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import COLORS from "../constants/colors";

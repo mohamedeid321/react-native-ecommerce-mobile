@@ -1,6 +1,7 @@
 import {imageUrl} from "../../utils/catalog";
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, Image, Alert, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { View, ScrollView, Image, Alert, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import Text from "../../components/home/CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

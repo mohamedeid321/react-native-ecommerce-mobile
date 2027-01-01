@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet } from "react-native";
+import { View, ScrollView, TouchableOpacity, Alert, StyleSheet } from "react-native";
+import Text from "../../components/home/CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import COLORS from "../../constants/colors";

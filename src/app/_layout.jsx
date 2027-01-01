@@ -17,11 +17,14 @@ import usePushNotifications from "../hooks/usePushNotifications";
 import { hasSeenWelcome } from "../utils/welcome";
 import useAppUpdate from "../hooks/useAppUpdate";
 import {useSettings} from "../store/settingsStore";
+import {useFonts} from "expo-font";
+import {cairoFonts} from "../components/home/CairoText";
 
 export default function RootLayout() {
   const router = useRouter();
   const segments = useSegments();
   useAppUpdate();
+  const [fontsLoaded,fontError]=useFonts(cairoFonts);
   const {refresh}=useSettings();
   useEffect(()=>{refresh();const t=setInterval(refresh,15000);const sub=AppState.addEventListener("change", state=>{if(state==="active")refresh()});return()=>{clearInterval(t);sub.remove()}},[refresh]);
   const { checkAuth, user, token, isCheckingAuth } = useAuthStore();
@@ -68,7 +71,7 @@ export default function RootLayout() {
   }, [user, token, segments, isCheckingAuth]);
 
   // نستنى نعرف حالة تسجيل الدخول عشان ماتظهرش تابات الزائر للحظة
-  if (isCheckingAuth) return null;
+  if (isCheckingAuth || (!fontsLoaded && !fontError)) return null;
 
   return (
     <SafeAreaProvider>

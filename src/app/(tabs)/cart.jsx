@@ -1,13 +1,13 @@
 import React, { useCallback, useRef } from "react";
 import {
   View,
-  Text,
   FlatList,
   Alert,
   ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
 } from "react-native";
+import Text from "../../components/home/CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import COLORS from "../../constants/colors";

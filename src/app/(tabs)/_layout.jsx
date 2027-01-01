@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { Tabs, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Image, Pressable, StyleSheet } from "react-native";
+import Text from "../../components/home/CairoText";
 import COLORS from "../../constants/colors";
 import { ROW } from "../../constants/layout";
 import {
@@ -14,11 +15,14 @@ import {
 import useCartStore from "../../store/cartStore";
 import { useAuthStore } from "../../store/authStore";
 
-const BAR_HEIGHT = 62; // ارتفاع التابات (من غير الـ safe area)
+const BAR_HEIGHT = 60; // ارتفاع التابات (من غير الـ safe area)
 
 // تاب واحد: أيقونة + الاسم تحتها، والمختار بيتلون
 function TabItem({ focused, label, icon, onPress }) {
   const count=useCartStore(s=>s.count);
+  const user=useAuthStore(s=>s.user);
+  const account=label==="الحساب"||label==="تسجيل الدخول";
+  const shownLabel=account?(user?"مرحباً يا "+String(user.displayName||user.username||"").trim().split(/\s+/)[0]:"حسابي"):label;
   const color = focused ? COLORS.primary : COLORS.textSecondary;
 
   return (
@@ -28,12 +32,12 @@ function TabItem({ focused, label, icon, onPress }) {
       accessibilityRole="button"
       accessibilityState={focused ? { selected: true } : {}}
     >
-      <View><Ionicons name={focused ? icon.active : icon.inactive} size={24} color={color}/>{label==="السلة"&&count>0&&<Text style={{position:"absolute",right:-9,top:-5,backgroundColor:COLORS.primary,color:"white",fontSize:10,paddingHorizontal:4,borderRadius:8}}>{count}</Text>}</View>
+      <View>{account&&user?.profileImage?<Image source={{uri:user.profileImage}} style={{width:22,height:22,borderRadius:11}}/>:<Ionicons name={icon.inactive} size={22} color={color}/>}{label==="السلة"&&<Text style={{position:"absolute",right:-9,top:-5,backgroundColor:COLORS.primary,color:"white",fontSize:10,paddingHorizontal:4,borderRadius:8}}>{count}</Text>}</View>
       <Text
         style={[styles.label, { color }, focused && styles.labelActive]}
         numberOfLines={1}
       >
-        {label}
+        {shownLabel}
       </Text>
     </Pressable>
   );
@@ -138,7 +142,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 11,
-    fontWeight: "500",
+    fontWeight: "700",
   },
   labelActive: {
     fontWeight: "800",

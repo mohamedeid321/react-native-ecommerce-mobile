@@ -1,5 +1,6 @@
 import React from "react";
-import {View,Text,TouchableOpacity,Linking} from "react-native";
+import {View,TouchableOpacity,Linking} from "react-native";
+import Text from "../components/home/CairoText";
 import {useRouter} from "expo-router";
 import ScreenHeader from "../components/common/ScreenHeader";
 import COLORS from "../constants/colors";

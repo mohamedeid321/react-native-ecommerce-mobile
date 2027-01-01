@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import Text from "../home/CairoText";
 import styles from "../../assets/styles/cart.styles";
 import { money } from "../../utils/format";
 

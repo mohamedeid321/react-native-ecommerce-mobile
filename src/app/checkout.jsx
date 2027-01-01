@@ -1,5 +1,6 @@
 import React,{useState,useEffect,useRef} from "react";
-import {View,Text,TextInput,ScrollView,TouchableOpacity,StyleSheet,Alert,ActivityIndicator} from "react-native";
+import {View,TextInput,ScrollView,TouchableOpacity,StyleSheet,Alert,ActivityIndicator} from "react-native";
+import Text from "../components/home/CairoText";
 import {useRouter} from "expo-router";
 import {Picker} from "@react-native-picker/picker";
 import axios from "axios";

@@ -1,13 +1,13 @@
 import React from "react";
 import {
   View,
-  Text,
   Image,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
 } from "react-native";
+import Text from "../home/CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";

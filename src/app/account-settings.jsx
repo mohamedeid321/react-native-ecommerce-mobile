@@ -1,5 +1,6 @@
 import React,{useState} from "react";
-import {View,Text,TextInput,ScrollView,TouchableOpacity,Alert,StyleSheet} from "react-native";
+import {View,TextInput,ScrollView,TouchableOpacity,Alert,StyleSheet} from "react-native";
+import Text from "../components/home/CairoText";
 import {useRouter} from "expo-router";
 import {useAuthStore} from "../store/authStore";
 import {authHeaders,errorMessage} from "../utils/api";

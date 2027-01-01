@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
-import { View, Text, FlatList, RefreshControl, ActivityIndicator, StyleSheet } from "react-native";
+import { View, FlatList, RefreshControl, ActivityIndicator, StyleSheet } from "react-native";
+import Text from "../../components/home/CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import COLORS from "../../constants/colors";

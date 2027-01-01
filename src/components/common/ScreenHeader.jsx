@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import Text from "../home/CairoText";
 import { Ionicons } from "@expo/vector-icons";
 import COLORS from "../../constants/colors";
 import styles from "../../assets/styles/categories.styles";
