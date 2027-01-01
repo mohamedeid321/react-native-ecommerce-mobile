@@ -1,6 +1,6 @@
 name: Lotta Android preview update
 on:
-  workflow_dispatch:
+  workflow_dispatch: {}
 jobs:
   publish_android:
     name: Publish Android preview OTA
