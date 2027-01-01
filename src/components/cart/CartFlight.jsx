@@ -53,14 +53,14 @@ function FlightWindow({flight,onDone}){
   return()=>animation.stop();
  },[shown,layout,imageReady,progress,endFlight]);
  useEffect(()=>{const timer=setTimeout(endFlight,3000);return()=>clearTimeout(timer)},[endFlight]);
- const {start,end,size,uri}=flight,dx=end.x-start.x,dy=end.y-start.y;
+ const {start,end,size,uri,photo}=flight,dx=end.x-start.x,dy=end.y-start.y;
  const x=start.x-(layout?.x||0),y=start.y-(layout?.y||0);
  return <Modal visible transparent animationType="none" presentationStyle="overFullScreen" hardwareAccelerated statusBarTranslucent navigationBarTranslucent onShow={()=>setShown(true)} onRequestClose={endFlight}>
  <View ref={overlayRef} collapsable={false} onLayout={onLayout} pointerEvents="none" style={s.overlay}>
  <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.fruit,{width:size,height:size,left:x-size/2,top:y-size/2,borderRadius:size/2,opacity:layout?progress.interpolate({inputRange:[0,.91,1],outputRange:[1,1,0]}):0,
  transform:[{translateX:progress.interpolate({inputRange:[0,.22,.65,1],outputRange:[0,dx*.18,dx*.76,dx]})},{translateY:progress.interpolate({inputRange:[0,.22,.65,1],outputRange:[0,dy*.14-32,dy*.62-24,dy]})},{scale:progress.interpolate({inputRange:[0,.16,.75,1],outputRange:[1,1.12,.62,.16]})}]}]}>
  <Ionicons name="basket" size={size*.46} color="#0f6b4a"/>
- {uri&&!failed&&<Image source={{uri}} style={[StyleSheet.absoluteFillObject,{backgroundColor:"white",borderRadius:size/2}]} contentFit="contain" transition={0} cachePolicy="memory-disk" onLoad={()=>setImageReady(true)} onError={()=>{setFailed(true);setImageReady(true)}}/>}
+ {uri&&!failed&&<Image source={photo||{uri}} style={{position:"absolute",width:size-5,height:size-5,top:0,left:0,backgroundColor:"white",borderRadius:(size-5)/2}} contentFit="contain" transition={0} cachePolicy="memory-disk" onLoad={()=>setImageReady(true)} onError={()=>{setFailed(true);setImageReady(true)}}/>}
  </Animated.View></View></Modal>;
 }
 export function CartFlightProvider({children}){
@@ -86,8 +86,16 @@ export function CartFlightProvider({children}){
   const defaultTarget=(tabRoute||isDetail)?{x:bounds.x+bounds.w/2,y:bounds.y+bounds.h-insets.bottom-38}:{x:bounds.x+32,y:bounds.y+bounds.h-insets.bottom-35};
   const geometry=flightGeometry({bounds,source,fallback,touch,target,defaultTarget});
   if(!geometry)return false;
+  // Resolve the actual bitmap before mounting a second native window. 
+  // The grid has already cached it; cap the wait for slow/offline images.
+  let photo=null;
+  if(uri&&typeof Image.loadAsync==="function"){
+   let timer;
+   try{photo=await Promise.race([Image.loadAsync({uri},{maxWidth:256,maxHeight:256}),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1200)})])}catch{}finally{clearTimeout(timer)}
+  }
+  if(pathname!==pathRef.current)return false;
   const id=++seq.current;
-  setFlights(old=>[...old.filter(f=>f.path===pathname).slice(-2),{id,uri,...geometry,path:pathname}]);return true;
+  setFlights(old=>[...old.filter(f=>f.path===pathname).slice(-2),{id,uri,photo,...geometry,path:pathname}]);return true;
  },[insets.bottom]);
  const done=useCallback(id=>{setFlights(old=>old.filter(f=>f.id!==id));setLanding(n=>n+1)},[]);
  const value=useMemo(()=>({register,fly,landing}),[register,fly,landing]);
