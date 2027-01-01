@@ -13,7 +13,7 @@ export default function useProductActions(){
   addToCart:async(product,quantity=minimumQuantity(product),sourceRef,buttonRef)=>{
     const source=measureCartView(sourceRef?.current),fallback=measureCartView(buttonRef?.current);
     const result=await add(product._id,quantity,product);
-    if(result.ok){toast("تمت الإضافة إلى السلة");if(flight)flight.fly({uri:imageUrl(product.image),source:await source,fallback:await fallback,pathname}).catch(()=>{});}
+    if(result.ok){const animated=flight?await flight.fly({uri:imageUrl(product.image),source:await source,fallback:await fallback,pathname}).catch(()=>false):false;if(!animated)toast("تمت الإضافة إلى السلة");}
     else Alert.alert("تنبيه",result.message);
     return result;
   },

@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useState,useContext,useRef } from "react";
 import { View, TextInput, TouchableOpacity } from "react-native";
-import Text from "../home/CairoText";
+import Text,{cairoStyle} from "../home/CairoText";
+import {AuthScrollContext} from "./AuthScreen";
+import {Keyboard} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import COLORS from "../../constants/colors";
 import styles from "../../assets/styles/auth.styles";
@@ -23,6 +25,7 @@ export default function AuthField({
   returnKeyType,
 }) {
   const [show, setShow] = useState(false);
+  const inputRef=useRef(null),keepVisible=useContext(AuthScrollContext);
 
   return (
     <View style={styles.inputGroup}>
@@ -30,7 +33,9 @@ export default function AuthField({
       <View style={[styles.inputContainer, !!error && styles.inputError]}>
         <Ionicons name={icon} size={20} color={COLORS.primary} style={styles.inputIcon} />
         <TextInput
-          style={styles.input}
+          ref={inputRef}
+          style={cairoStyle(styles.input)}
+          onFocus={()=>{if(Keyboard.isVisible())keepVisible?.(inputRef.current)}}
           placeholder={placeholder}
           placeholderTextColor={COLORS.placeholderText}
           value={value}
