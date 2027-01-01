@@ -46,7 +46,7 @@ function CartItem({ item, onChangeQuantity, onRemove, onPress }) {
             <>
               <Text style={styles.oldPrice}>{item.price.toFixed(2)}</Text>
               <View style={styles.discountChip}>
-                <Text style={styles.discountChipText}>-{item.discount}%</Text>
+                <Text style={styles.discountChipText}>-{Math.round(Number(item.discount))}%</Text>
               </View>
             </>
           )}

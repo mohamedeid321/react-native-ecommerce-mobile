@@ -30,7 +30,7 @@ export function CartLink({style,kind="screen"}){
 export function useCartFlight(){return useContext(FlightContext)}
 function FlyingFruit({flight,onDone}){
  const [progress]=useState(()=>new Animated.Value(0));
- useEffect(()=>{const a=Animated.timing(progress,{toValue:1,duration:680,easing:Easing.inOut(Easing.cubic),useNativeDriver:true});a.start(({finished})=>{if(finished)onDone(flight.id)});return()=>a.stop()},[progress,flight.id,onDone]);
+ useEffect(()=>{const a=Animated.timing(progress,{toValue:1,duration:900,easing:Easing.inOut(Easing.cubic),useNativeDriver:true});a.start(({finished})=>{if(finished)onDone(flight.id)});return()=>a.stop()},[progress,flight.id,onDone]);
  const {start,end,size,uri}=flight;
  return <Animated.View pointerEvents="none" style={[s.fruit,{width:size,height:size,left:start.x-size/2,top:start.y-size/2,borderRadius:size/2,
  opacity:progress.interpolate({inputRange:[0,.8,1],outputRange:[1,1,.15]}),
