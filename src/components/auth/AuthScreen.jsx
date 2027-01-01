@@ -1,12 +1,7 @@
-import React, {createContext,useCallback,useEffect,useRef} from "react";
+import React from "react";
 import {
   View,
   Image,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  Keyboard,
-  TextInput,
   TouchableOpacity,
 } from "react-native";
 import Text from "../home/CairoText";
@@ -18,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import COLORS from "../../constants/colors";
 import styles from "../../assets/styles/auth.styles";
 
-export const AuthScrollContext=createContext(null);
+import AuthKeyboardScroll from "./AuthKeyboardScroll";
 
 // إطار شاشات الدخول والتسجيل: تدرج أخضر → أبيض + هيدر + كارت للحقول
 export default function AuthScreen({
@@ -31,20 +26,6 @@ export default function AuthScreen({
 }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const scrollRef=useRef(null),timer=useRef(null);
-  const keepFocusedVisible=useCallback((input)=>{
-    clearTimeout(timer.current);
-    timer.current=setTimeout(()=>{
-      const focused=TextInput.State.currentlyFocusedInput();
-      if(focused && (!input||focused===input))scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(focused,24,true);
-    },100);
-  },[]);
-  useEffect(()=>{
-    const show=Keyboard.addListener("keyboardDidShow",()=>keepFocusedVisible());
-    const hide=Keyboard.addListener("keyboardDidHide",()=>clearTimeout(timer.current));
-    return()=>{show.remove();hide.remove();clearTimeout(timer.current)};
-  },[keepFocusedVisible]);
-
   const goBack = () =>
     router.canGoBack() ? router.back() : router.replace("/welcome");
 
@@ -57,17 +38,7 @@ export default function AuthScreen({
         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
       />
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior="padding"
-      >
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={[styles.scroll,{paddingBottom:insets.bottom}]}
-          keyboardDismissMode={Platform.OS==="ios"?"interactive":"on-drag"}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+      <AuthKeyboardScroll>
           <View
             style={[styles.header, { paddingTop: insets.top + topPadding }]}
           >
@@ -92,9 +63,8 @@ export default function AuthScreen({
             )}
           </View>
 
-          <View style={styles.card}><AuthScrollContext.Provider value={keepFocusedVisible}>{children}</AuthScrollContext.Provider></View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          <View style={styles.card}>{children}</View>
+      </AuthKeyboardScroll>
     </View>
   );
 }

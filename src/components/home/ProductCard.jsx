@@ -13,7 +13,7 @@ export default function ProductCard({item,onPress,storefront=false,list=false}){
  const {width}=useWindowDimensions(),image=imageUrl(item.image),{addToCart,toggleLike}=useProductActions(),liked=useWishlistStore(s=>s.ids.includes(item._id));
  const min=minimumQuantity(item),price=effectivePrice(item),discount=Number(item.discount)||0,stock=available(item);
  const count=Number(item.reviewCount)||0,rating=count>0?Math.max(0,Math.min(5,Number(item.averageRating)||0)):0;
- const handleAdd=async()=>{if(adding)return;setAdding(true);try{await addToCart(item,min,photoRef,buttonRef)}finally{setAdding(false)}};
+ const handleAdd=async(event)=>{if(adding)return;setAdding(true);try{await addToCart(item,min,photoRef,buttonRef,event)}finally{setAdding(false)}};
  return <View style={[s.card,{width:list?width-26:(width-(storefront?36:44))/2,flexDirection:list?"row-reverse":"column"}]}>
  <View ref={photoRef} collapsable={false} style={[s.photo,list&&{width:"42%",aspectRatio:undefined,justifyContent:"center",paddingVertical:14}]}><TouchableOpacity onPress={onPress} style={s.photoTouch} accessibilityLabel={item.name}>{image?<Image source={{uri:image}} style={s.image} contentFit="contain"/>:<View style={s.image}/>}</TouchableOpacity>
  {discount>0&&<View style={s.badge}><Text style={s.badgeText}>خصم {Math.round(discount)}%</Text></View>}
