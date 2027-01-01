@@ -8,7 +8,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect, useState } from "react";
-import { View, StyleSheet, AppState, Modal, Text, TouchableOpacity } from "react-native";
+import { View, StyleSheet, AppState } from "react-native";
 import SafeScreen from "../components/SafeScreen";
 import COLORS from "../constants/colors";
 import { useAuthStore } from "../store/authStore";
@@ -22,7 +22,7 @@ export default function RootLayout() {
   const router = useRouter();
   const segments = useSegments();
   useAppUpdate();
-  const {settings,refresh}=useSettings();
+  const {refresh}=useSettings();
   useEffect(()=>{refresh();const t=setInterval(refresh,15000);const sub=AppState.addEventListener("change", state=>{if(state==="active")refresh()});return()=>{clearInterval(t);sub.remove()}},[refresh]);
   const { checkAuth, user, token, isCheckingAuth } = useAuthStore();
 
@@ -99,7 +99,6 @@ export default function RootLayout() {
           <Stack.Screen name="order/[id]" />
           <Stack.Screen name="admin-order/[id]" />
         </Stack>
-        {settings?.acceptingOrders===false && (segments[0]==="catalog"||segments[0]==="checkout"||segments[0]==="product"||segments[0]==="(tabs)"&&[undefined,"index","categories","cart"].includes(segments[1])) && <Modal visible transparent animationType="fade" onRequestClose={()=>{}}><View style={{flex:1,backgroundColor:"rgba(0,30,20,.6)",justifyContent:"center",padding:24}}><View style={{backgroundColor:"white",borderRadius:22,padding:24,gap:14,alignItems:"center"}}><Text style={{fontSize:24,fontWeight:"900",color:COLORS.primary,textAlign:"center"}}>استقبال الطلبات متوقف مؤقتاً</Text><Text style={{textAlign:"center",fontSize:16,color:COLORS.textDark,lineHeight:26}}>وقفنا استقبال الطلبات مؤقتًا، وكمية جديدة في الطريق. هنفتح الطلبات تاني قريب.</Text><TouchableOpacity onPress={refresh} style={{backgroundColor:COLORS.primary,padding:14,borderRadius:12}}><Text style={{color:"white",fontWeight:"800"}}>إعادة التحقق</Text></TouchableOpacity><TouchableOpacity onPress={()=>router.navigate("/(tabs)/orders")}><Text style={{color:COLORS.primary}}>متابعة طلباتي</Text></TouchableOpacity></View></View></Modal>}
         {/* غطا بسيط لحد ما نعرف هل نعرض شاشة البداية (عشان الرئيسية ماتلمعش لحظة) */}
         {!welcomeChecked && (
           <View
